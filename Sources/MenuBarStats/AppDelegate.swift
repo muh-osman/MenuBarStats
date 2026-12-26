@@ -79,7 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let downloadText = "↓\(Self.rate(sample.downloadBytesPerSecond))"
         let uploadText = "↑\(Self.rate(sample.uploadBytesPerSecond))"
-        networkItem.title = "↓ \(Self.rateDetail(sample.downloadBytesPerSecond))   ↑ \(Self.rateDetail(sample.uploadBytesPerSecond))"
+        networkItem.title = "↑ \(Self.rateDetail(sample.uploadBytesPerSecond))   ↓ \(Self.rateDetail(sample.downloadBytesPerSecond))"
 
         cpuItem.title = "\(cpuText)   \(cpuTemp)"
         gpuItem.title = "\(gpuText)   \(gpuTemp)"
@@ -88,11 +88,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             cpu: (cpuSymbol, cpuText, cpuTemp),
             gpu: (gpuSymbol, gpuText, gpuTemp),
             memory: (memorySymbol, ramText, ramTemp),
-            network: (networkSymbol, downloadText, uploadText)
+            network: (networkSymbol, uploadText, downloadText)
         )
         button.image?.isTemplate = true
         button.title = ""
-        button.toolTip = "CPU \(cpuText) \(cpuTemp)   GPU \(gpuText) \(gpuTemp)   Memory \(ramText) \(ramTemp)   Network \(downloadText) \(uploadText)"
+        button.toolTip = "CPU \(cpuText) \(cpuTemp)   GPU \(gpuText) \(gpuTemp)   Memory \(ramText) \(ramTemp)   Network \(uploadText) \(downloadText)"
     }
 
     private static func statusImage(
@@ -113,10 +113,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .foregroundColor: NSColor.black
         ]
 
-        let cpuColumn = columnWidth(percent: cpu.1, temperature: cpu.2, top: topAttributes, temp: tempAttributes)
-        let gpuColumn = columnWidth(percent: gpu.1, temperature: gpu.2, top: topAttributes, temp: tempAttributes)
-        let memoryColumn = columnWidth(percent: memory.1, temperature: memory.2, top: topAttributes, temp: tempAttributes)
-        let networkColumn = columnWidth(percent: network.1, temperature: network.2, top: topAttributes, temp: tempAttributes)
+        let percentColumn = reservedWidth(
+            samples: ["100%", "88%", cpu.1, gpu.1, memory.1],
+            attributes: topAttributes
+        )
+        let tempColumn = reservedWidth(
+            samples: ["100°", "88°", cpu.2, gpu.2, memory.2],
+            attributes: tempAttributes
+        )
+        let rateColumn = reservedWidth(
+            samples: ["↓0.0K", "↓999K", "↓9.9M", "↓999M", "↑0.0K", "↑999K", "↑9.9M", "↑999M", network.1, network.2],
+            attributes: topAttributes
+        )
+        let cpuColumn = max(percentColumn, tempColumn)
+        let gpuColumn = cpuColumn
+        let memoryColumn = cpuColumn
+        let networkColumn = rateColumn
         let iconSide = min(cpu.0.size.width, 13)
         let gap: CGFloat = 4
         let groupGap: CGFloat = 10
@@ -189,15 +201,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return image
     }
 
-    private static func columnWidth(
-        percent: String,
-        temperature: String,
-        top: [NSAttributedString.Key: Any],
-        temp: [NSAttributedString.Key: Any]
+    private static func reservedWidth(
+        samples: [String],
+        attributes: [NSAttributedString.Key: Any]
     ) -> CGFloat {
-        let percentWidth = (percent as NSString).size(withAttributes: top).width
-        let tempWidth = (temperature as NSString).size(withAttributes: temp).width
-        return ceil(max(percentWidth, tempWidth, 22))
+        let widest = samples.map { ($0 as NSString).size(withAttributes: attributes).width }.max() ?? 22
+        return ceil(max(widest, 22))
     }
 
     @discardableResult
@@ -338,7 +347,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static func rate(_ value: Double?) -> String {
         guard let value else { return "--" }
         let bytes = max(value, 0)
-        if bytes < 1 { return "0K" }
         let kilobytes = bytes / 1024
         if kilobytes < 10 { return String(format: "%.1fK", kilobytes) }
         if kilobytes < 1024 { return String(format: "%.0fK", kilobytes) }
