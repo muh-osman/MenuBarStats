@@ -1,5 +1,7 @@
 # MenuBarStats
 
+![MenuBarStats in the macOS menu bar](docs/menubar.png)
+
 A macOS menu bar app that shows live system stats:
 
 - CPU usage and temperature
