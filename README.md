@@ -7,14 +7,24 @@ A macOS menu bar app that shows live system stats:
 - CPU usage and temperature
 - GPU usage and temperature
 - Memory usage and RAM temperature
-- Network download and upload speed
+- Network upload and download speed
 
-Each reading updates every second. Click the menu bar item to see the same values in more detail, then choose **Quit** to close the app.
+Each reading updates every second. Upload is shown above the line and download is shown below it. Click the menu bar item to see the same values in more detail, then choose **Quit** to close the app.
+
+## Download
+
+Get the latest build from the [v1.0.0 release](https://github.com/muh-osman/MenuBarStats/releases/tag/v1.0.0):
+
+1. Download `MenuBarStats.zip`.
+2. Unzip it.
+3. Open `MenuBarStats.app`.
+
+If macOS blocks the first launch, right-click the app and choose **Open**.
 
 ## Requirements
 
 - macOS 14 or later
-- Xcode Command Line Tools
+- Xcode Command Line Tools, if you build from source
 
 ## Build and run
 
